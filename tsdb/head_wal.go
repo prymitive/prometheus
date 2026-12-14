@@ -598,12 +598,13 @@ func (h *Head) resetSeriesWithMMappedChunks(mSeries *memSeries, mmc, oooMmc []*m
 		}
 		*mSeries.ooo = memSeriesOOOFields{oooMmappedChunks: oooMmc}
 	}
-	// Cache the last mmapped chunk time, so we can skip calling append() for samples it will reject.
+	// Cache the last m-mapped chunk time in nextAt while headChunks is nil,
+	// so WAL replay can skip calling append() for samples it will reject.
 	if len(mmc) == 0 {
-		mSeries.mmMaxTime = math.MinInt64
+		mSeries.nextAt = math.MinInt64
 	} else {
-		mSeries.mmMaxTime = mmc[len(mmc)-1].maxTime
-		h.updateMinMaxTime(mmc[0].minTime, mSeries.mmMaxTime)
+		mSeries.nextAt = mmc[len(mmc)-1].maxTime
+		h.updateMinMaxTime(mmc[0].minTime, mSeries.nextAt)
 	}
 	if len(oooMmc) != 0 {
 		// Mint and maxt can be in any chunk, they are not sorted.
@@ -620,7 +621,6 @@ func (h *Head) resetSeriesWithMMappedChunks(mSeries *memSeries, mmc, oooMmc []*m
 	}
 
 	// Any samples replayed till now would already be compacted. Resetting the head chunk.
-	mSeries.nextAt = 0
 	if mSeries.headChunkCount.Load() >= 2 {
 		h.series.decMmapReady(mSeries.ref)
 	}
@@ -875,7 +875,7 @@ func (wp *walSubsetProcessor) processWALSamples(h *Head, mmappedChunks, oooMmapp
 				missingSeries[s.Ref] = struct{}{}
 				continue
 			}
-			if s.T <= ms.mmMaxTime {
+			if ms.headChunks == nil && s.T <= ms.nextAt {
 				continue
 			}
 
@@ -902,7 +902,7 @@ func (wp *walSubsetProcessor) processWALSamples(h *Head, mmappedChunks, oooMmapp
 				missingSeries[s.ref] = struct{}{}
 				continue
 			}
-			if s.t <= ms.mmMaxTime {
+			if ms.headChunks == nil && s.t <= ms.nextAt {
 				continue
 			}
 			if s.h != nil {

@@ -1217,12 +1217,15 @@ func (h *Head) loadMmappedChunks(refSeries map[chunks.HeadSeriesRef]*memSeries) 
 			// The most recent head chunk was completed and m-mapped after the snapshot
 			// was taken, so its samples are now covered by the mmapped chunk we just
 			// loaded. Drop the in-memory head chunk chain.
-			ms.nextAt = 0
 			if ms.headChunkCount.Load() >= 2 {
 				h.series.decMmapReady(ms.ref)
 			}
 			ms.setHeadChunks(nil, 0)
 			ms.app = nil
+		}
+		if ms.headChunks == nil {
+			// While headChunks is nil, nextAt holds the highest m-mapped chunk time for WAL replay.
+			ms.nextAt = maxt
 		}
 		return nil
 	}); err != nil {
@@ -3242,9 +3245,10 @@ type memSeries struct {
 
 	ooo *memSeriesOOOFields
 
-	mmMaxTime int64 // Max time of any mmapped chunk, only used during WAL replay.
-
-	nextAt int64 // Timestamp at which to cut the next chunk.
+	// Timestamp at which to cut the next chunk. While headChunks is nil during
+	// WAL replay, this field holds the highest m-mapped chunk time so replay can
+	// skip samples that are already on disk.
+	nextAt int64
 	// The state packs the pending-sample count and infrequent flags to avoid increasing memSeries size.
 	state uint32
 	// headChunkCount tracks the number of head chunks. All mutations of the

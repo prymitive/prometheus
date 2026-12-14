@@ -1220,7 +1220,11 @@ func TestHead_WALReplay_RecreatedSeriesKeepsSamplesBelowOldMmappedChunks(t *test
 
 		replayed := head.series.getByHash(lset.Hash(), lset)
 		require.NotNil(t, replayed)
-		t.Logf("replacement series %d replays as series %d, which skips every sample <= %d", newRef, replayed.ref, replayed.mmMaxTime)
+		mmapMax := int64(math.MinInt64)
+		if l := len(replayed.mmappedChunks); l > 0 {
+			mmapMax = replayed.mmappedChunks[l-1].maxTime
+		}
+		t.Logf("replacement series %d replays as series %d, which skips every sample <= %d", newRef, replayed.ref, mmapMax)
 
 		// Replay must restore only the replacement's samples. The old series'
 		// tombstone removes it before the replacement is declared.
