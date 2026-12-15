@@ -655,7 +655,7 @@ var testExpr = []struct {
 		fail:  true,
 		errors: ParseErrors{
 			ParseErr{
-				PositionRange: posrange.PositionRange{Start: 2, End: 3},
+				PositionRange: posrange.PositionRange{Start: 2, End: 4},
 				Err:           errors.New("comparisons between scalars must use BOOL modifier"),
 				Query:         "1 == 1",
 			},
@@ -1628,7 +1628,7 @@ var testExpr = []struct {
 		fail:  true,
 		errors: ParseErrors{
 			ParseErr{
-				PositionRange: posrange.PositionRange{Start: 34, End: 72},
+				PositionRange: posrange.PositionRange{Start: 34, End: 73},
 				Err:           errors.New("label \"instance\" must not occur in ON and GROUP clause at once"),
 				Query:         `http_requests{group="production"} + on(instance) group_left(job,instance) cpu_count{type="smp"}`,
 			},
@@ -1639,7 +1639,7 @@ var testExpr = []struct {
 		fail:  true,
 		errors: ParseErrors{
 			ParseErr{
-				PositionRange: posrange.PositionRange{Start: 4, End: 9},
+				PositionRange: posrange.PositionRange{Start: 4, End: 10},
 				Err:           errors.New("bool modifier can only be used on comparison operators"),
 				Query:         "foo + bool bar",
 			},
@@ -1650,7 +1650,7 @@ var testExpr = []struct {
 		fail:  true,
 		errors: ParseErrors{
 			ParseErr{
-				PositionRange: posrange.PositionRange{Start: 4, End: 9},
+				PositionRange: posrange.PositionRange{Start: 4, End: 10},
 				Err:           errors.New("bool modifier can only be used on comparison operators"),
 				Query:         "foo + bool 10",
 			},
@@ -1661,7 +1661,7 @@ var testExpr = []struct {
 		fail:  true,
 		errors: ParseErrors{
 			ParseErr{
-				PositionRange: posrange.PositionRange{Start: 4, End: 11},
+				PositionRange: posrange.PositionRange{Start: 4, End: 12},
 				Err:           errors.New("bool modifier can only be used on comparison operators"),
 				Query:         "foo and bool 10",
 			},
@@ -1669,6 +1669,17 @@ var testExpr = []struct {
 				PositionRange: posrange.PositionRange{End: 15},
 				Err:           errors.New(`set operator "and" not allowed in binary scalar expression`),
 				Query:         "foo and bool 10",
+			},
+		},
+	},
+	{
+		input: "5 bitand bool 3",
+		fail:  true,
+		errors: ParseErrors{
+			ParseErr{
+				PositionRange: posrange.PositionRange{Start: 2, End: 13},
+				Err:           errors.New("bool modifier can only be used on comparison operators"),
+				Query:         "5 bitand bool 3",
 			},
 		},
 	},
@@ -1795,7 +1806,7 @@ var testExpr = []struct {
 		fail:  true,
 		errors: ParseErrors{
 			ParseErr{
-				PositionRange: posrange.PositionRange{Start: 34, End: 72},
+				PositionRange: posrange.PositionRange{Start: 34, End: 73},
 				Err:           errors.New("label \"instance\" must not occur in ON and GROUP clause at once"),
 				Query:         `http_requests{group="production"} + on(instance) group_left(job,instance) cpu_count{type="smp"}`,
 			},
