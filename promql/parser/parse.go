@@ -790,7 +790,7 @@ func (p *parser) checkAST(node Node) (typ ValueType) {
 			// Remove whitespace at the beginning and end of the range.
 			for r.Start = n.LHS.PositionRange().End; isSpace(rune(p.lex.input[r.Start])); r.Start++ {
 			}
-			for r.End = n.RHS.PositionRange().Start - 1; isSpace(rune(p.lex.input[r.End])); r.End-- {
+			for r.End = n.RHS.PositionRange().Start; r.End > r.Start && isSpace(rune(p.lex.input[r.End-1])); r.End-- {
 			}
 			return r
 		}
