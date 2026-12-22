@@ -128,6 +128,13 @@ nansum{quantile="0.99"} NaN`
 	input += "\n# TYPE esc_ex counter"
 	input += "\nesc_ex_total 3 # {trace_id=\"a\\nb\\\"c\\\\d\",\"trace\\\"_id\"=\"a\"} 1.5 1699999999.0"
 	input += "\nesc_ex_created 1699999900.0"
+	input += "\n# TYPE d_bytes counter"
+	input += "\n# UNIT d_bytes bytes"
+	input += "\nd_bytes_total{a=\"1\"} 1"
+	input += "\nd_bytes_total{a=\"2\"} 2"
+	input += "\n# UNIT very_long_next_metric_family_seconds seconds"
+	input += "\n# TYPE very_long_next_metric_family_seconds counter"
+	input += "\nvery_long_next_metric_family_seconds_total 1"
 	input += "\n# EOF\n"
 
 	for _, typeAndUnitEnabled := range []bool{false, true} {
@@ -700,6 +707,42 @@ nansum{quantile="0.99"} NaN`
 						{Labels: labels.FromStrings("trace\"_id", "a", "trace_id", "a\nb\"c\\d"), Value: 1.5, HasTs: true, Ts: 1699999999000},
 					},
 					st: 1699999900000,
+				}, {
+					m:   "d_bytes",
+					typ: model.MetricTypeCounter,
+				}, {
+					m:    "d_bytes",
+					unit: "bytes",
+				}, {
+					m: `d_bytes_total{a="1"}`,
+					v: 1,
+					lset: typeAndUnitLabels(
+						typeAndUnitEnabled,
+						labels.FromStrings("__name__", "d_bytes_total", "__type__", string(model.MetricTypeCounter), "__unit__", "bytes", "a", "1"),
+						labels.FromStrings("__name__", "d_bytes_total", "a", "1"),
+					),
+				}, {
+					m: `d_bytes_total{a="2"}`,
+					v: 2,
+					lset: typeAndUnitLabels(
+						typeAndUnitEnabled,
+						labels.FromStrings("__name__", "d_bytes_total", "__type__", string(model.MetricTypeCounter), "__unit__", "bytes", "a", "2"),
+						labels.FromStrings("__name__", "d_bytes_total", "a", "2"),
+					),
+				}, {
+					m:    "very_long_next_metric_family_seconds",
+					unit: "seconds",
+				}, {
+					m:   "very_long_next_metric_family_seconds",
+					typ: model.MetricTypeCounter,
+				}, {
+					m: "very_long_next_metric_family_seconds_total",
+					v: 1,
+					lset: typeAndUnitLabels(
+						typeAndUnitEnabled,
+						labels.FromStrings("__name__", "very_long_next_metric_family_seconds_total", "__type__", string(model.MetricTypeCounter), "__unit__", "seconds"),
+						labels.FromStrings("__name__", "very_long_next_metric_family_seconds_total"),
+					),
 				},
 			}
 			opts := []OpenMetricsOption{WithOMParserSTSeriesSkipped()}
