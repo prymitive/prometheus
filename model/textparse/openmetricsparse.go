@@ -320,6 +320,8 @@ func (p *OpenMetricsParser) StartTimestamp() int64 {
 	}
 	resetStart := p.start
 	resetMType := p.mtype
+	resetUnit := p.unit
+	resetMFNameLen := p.mfNameLen
 
 	p.skipSTSeries = false
 	p.ignoreExemplar = true
@@ -327,6 +329,8 @@ func (p *OpenMetricsParser) StartTimestamp() int64 {
 		p.l = resetLexer
 		p.start = resetStart
 		p.mtype = resetMType
+		p.unit = resetUnit
+		p.mfNameLen = resetMFNameLen
 		p.ignoreExemplar = false
 	}()
 
